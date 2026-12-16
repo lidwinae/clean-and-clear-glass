@@ -24,17 +24,15 @@
   </tr>
 </table>
 
-Clean and Clear Glass, or C&CG, is a Fabric client-side mod for Minecraft Java Edition 26.3 that makes vanilla glass blocks and glass panes cleaner while keeping matching glass variants visually connected.
+Clean and Clear Glass (C&CG) is a client-side Fabric mod for Minecraft Java Edition 26.4. It connects matching glass blocks and panes, removing borders between them while keeping the outer edges visible.
 
 The mod keeps the original vanilla block IDs. It does not add new glass blocks or items.
 
 ## Features
 
-- Connected rendering for vanilla glass blocks and panes
-- Supports regular, stained, and tinted glass
-- Configurable Regular Glass and Tinted Glass styles
-- Keeps vanilla block and item IDs
-- Standalone client-side rendering without CTM or Continuity
+- Connected rendering for regular and stained glass blocks and panes, plus tinted glass blocks
+- In-game toggle and configurable styles for regular and tinted glass
+- No CTM or Continuity required
 
 ## Settings
 
@@ -44,13 +42,13 @@ Open the settings screen with:
 Alt + G
 ```
 
-The key can be changed in:
+You can rebind `G` in:
 
 ```text
 Options > Controls > Key Binds
 ```
 
-The settings screen can also be opened through Mod Menu when Mod Menu is installed.
+Fabric still requires `Alt` with the new key. If you have Mod Menu installed, you can also open the settings from there.
 
 Available styles:
 
@@ -59,7 +57,7 @@ Available styles:
 | Regular Glass | Clear, Subtle | Clear |
 | Tinted Glass | Subtle, Visible, Clear | Subtle |
 
-Regular Glass keeps the same clean border in both styles. The Subtle style only adds small center marks to placed glass blocks and glass panes, so the regular glass and glass pane item appearances remain unchanged.
+Regular glass uses the same outer border in both styles. **Subtle** adds two pixels in the middle where four glass blocks meet in a 2×2 square. It also adds pixels to the broad faces of placed glass panes. Regular glass and pane items look the same in both styles.
 
 Tinted Glass changes both its placed block appearance and item appearance to match the selected style.
 
@@ -71,22 +69,22 @@ Applying settings reloads game resources so connected block and pane models can 
 
 Clean and Clear Glass wraps Minecraft's baked vanilla glass models on the client side. The renderer checks nearby matching glass, hides connected internal faces, and keeps the visible outer faces, caps, and edge strips.
 
-Regular Glass Subtle uses a separate center layer while retaining the same border texture as Regular Glass Clear. Glass panes apply this center layer only to their broad visible surfaces, leaving their thin sides, endpoint caps, and outer borders unchanged.
+This version keeps the tinted glass corner fix from 26.3. The glass surface and its border sit on the same plane so they meet without leaving thin see-through lines at inside corners.
 
 When the mod is turned off, the wrapped models are skipped and Minecraft's original block and item models are used.
 
 ## Supported Version
 
-- Minecraft Java Edition 26.3
-- Fabric Loader 0.19.5 or newer
-- Fabric API for Minecraft 26.3
+- Minecraft Java Edition 26.4
+- Fabric Loader 0.20.1 or newer
+- Fabric API `0.169.3+26.4` or a newer build for Minecraft 26.4
 - Java 25
 
 ## Installation
 
-1. Install Fabric Loader for Minecraft 26.3.
-2. Install the matching Fabric API version.
-3. Put the mod `.jar` file into your `mods` folder.
+1. Install Fabric Loader for Minecraft 26.4.
+2. Download [Fabric API](https://modrinth.com/mod/fabric-api) and the C&CG Fabric build for Minecraft 26.4.
+3. Put both `.jar` files into your `mods` folder.
 4. Launch the game with the Fabric profile.
 
 ## License
