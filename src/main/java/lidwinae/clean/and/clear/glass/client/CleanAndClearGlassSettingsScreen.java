@@ -42,7 +42,7 @@ public final class CleanAndClearGlassSettingsScreen extends Screen {
         int centerX = width / 2;
         int top = height / 2 - 98;
 
-        addRenderableOnly(new MultiLineTextWidget(
+        addRenderableWidget(new MultiLineTextWidget(
                 centerX - TEXT_WIDTH / 2,
                 top,
                 title,
@@ -93,14 +93,14 @@ public final class CleanAndClearGlassSettingsScreen extends Screen {
         glassStyleButton.active = selectedEnabled;
         tintedStyleButton.active = selectedEnabled;
 
-        addRenderableOnly(new MultiLineTextWidget(
+        addRenderableWidget(new MultiLineTextWidget(
                 centerX - TEXT_WIDTH / 2,
                 top + 116,
                 keyBindMessage(),
                 font
         ).setMaxWidth(TEXT_WIDTH).setCentered(true));
 
-        addRenderableOnly(new MultiLineTextWidget(
+        addRenderableWidget(new MultiLineTextWidget(
                 centerX - TEXT_WIDTH / 2,
                 top + 130,
                 Component.translatable(
@@ -151,18 +151,8 @@ public final class CleanAndClearGlassSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
-        super.extractBackground(
-                graphics,
-                mouseX,
-                mouseY,
-                partialTick
-        );
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
         graphics.fill(
                 0,

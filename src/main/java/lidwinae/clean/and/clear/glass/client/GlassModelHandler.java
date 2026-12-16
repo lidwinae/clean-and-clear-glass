@@ -57,8 +57,9 @@ public final class GlassModelHandler {
             return;
         }
 
+        var blockAtlas = event.getBlockAtlasPreparations();
         Function<Identifier, TextureAtlasSprite> sprites =
-                event.getTextureGetter();
+                id -> blockAtlas.regions().getOrDefault(id, blockAtlas.missing());
 
         event.getBakingResult()
                 .blockStateModels()

@@ -1,4 +1,4 @@
-# Clean and Clear Glass - NeoForge 26.3
+# Clean and Clear Glass - NeoForge 26.4
 
 Clean and Clear Glass is a standalone client-side NeoForge mod that provides clean, clear, and connected rendering for vanilla glass blocks and glass panes.
 
@@ -14,6 +14,6 @@ Item models are selected conditionally. When Clean and Clear Glass is disabled, 
 
 ## Requirements
 
-- Minecraft 26.3
-- NeoForge 26.3.0.1-beta or newer for Minecraft 26.3
+- Minecraft 26.4
+- NeoForge 26.4.0.4-beta or newer for Minecraft 26.4
 - Java 25
