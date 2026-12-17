@@ -30,9 +30,19 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modCompileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 	modCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	modCompileOnly "maven.modrinth:iris:${project.iris_version}"
 
-	if (project.hasProperty("testSodium")) {
+	if (project.hasProperty("testSodium") || project.hasProperty("testIris")) {
 		modRuntimeOnly "maven.modrinth:sodium:${project.sodium_version}"
+	}
+
+	if (project.hasProperty("testIris")) {
+		modRuntimeOnly "maven.modrinth:iris:${project.iris_version}"
+
+		// Loom does not load Iris's nested libraries in the development client.
+		clientRuntimeOnly("org.anarres:jcpp:1.4.14") { transitive = false }
+		clientRuntimeOnly("io.github.douira:glsl-transformer:2.0.1") { transitive = false }
+		clientRuntimeOnly("org.antlr:antlr4-runtime:4.13.1") { transitive = false }
 	}
 
 	if (project.hasProperty("testIndium")) {

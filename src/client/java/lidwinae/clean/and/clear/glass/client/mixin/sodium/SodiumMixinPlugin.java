@@ -20,9 +20,18 @@ public final class SodiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return FabricLoader.getInstance()
+        boolean supportedSodium = FabricLoader.getInstance()
                 .getModContainer("sodium")
                 .map(container -> container.getMetadata().getVersion().getFriendlyString().startsWith("0.5.13"))
+                .orElse(false);
+        return supportedSodium && (!mixinClassName.endsWith(".IrisShadowRendererMixin") || supportsIris());
+    }
+
+    public static boolean supportsIris() {
+        return FabricLoader.getInstance()
+                .getModContainer("iris")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .map(version -> version.equals("1.7.6") || version.startsWith("1.7.6+"))
                 .orElse(false);
     }
 

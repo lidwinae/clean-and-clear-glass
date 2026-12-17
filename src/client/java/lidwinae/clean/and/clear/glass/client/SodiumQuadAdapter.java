@@ -72,7 +72,7 @@ public final class SodiumQuadAdapter {
 
     private static void reportBackend() {
         if (BACKEND_REPORTED.compareAndSet(false, true)) {
-            LOGGER.info("Using the direct Sodium 0.5.13 connected-glass backend with accurate transparency sorting");
+            LOGGER.info("Using the direct Sodium 0.5.13 connected-glass backend");
         }
     }
 
