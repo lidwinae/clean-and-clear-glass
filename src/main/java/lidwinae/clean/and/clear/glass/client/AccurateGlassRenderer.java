@@ -3,6 +3,8 @@ package lidwinae.clean.and.clear.glass.client;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
+import lidwinae.clean.and.clear.glass.client.mixin.sodium.SodiumMixinPlugin;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -12,6 +14,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -32,8 +35,10 @@ public final class AccurateGlassRenderer {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean();
     private static final AtomicBoolean CAPTURE_REPORTED = new AtomicBoolean();
     private static final AtomicBoolean DRAW_REPORTED = new AtomicBoolean();
+    private static final AtomicBoolean SHADOW_REPORTED = new AtomicBoolean();
     private static final BufferBuilder BUFFER = new BufferBuilder(2 * 1024 * 1024);
     private static final MultiBufferSource.BufferSource BUFFER_SOURCE = MultiBufferSource.immediate(BUFFER);
+    private static final boolean SUPPORTS_IRIS = SodiumMixinPlugin.supportsIris();
 
     private static volatile ClientLevel trackedLevel;
 
@@ -82,19 +87,62 @@ public final class AccurateGlassRenderer {
             trackedLevel = level;
             CAPTURE_REPORTED.set(false);
             DRAW_REPORTED.set(false);
+            SHADOW_REPORTED.set(false);
         }
     }
 
     private static void render(WorldRenderContext context) {
         ClientLevel level = context.world();
 
-        if (level == null || level != trackedLevel || BLOCKS.isEmpty()) {
+        if (!hasGlassToDraw(level)) {
             return;
         }
 
         Vec3 camera = context.camera().getPosition();
-        PoseStack poseStack = context.matrixStack();
-        VertexConsumer consumer = BUFFER_SOURCE.getBuffer(RenderType.translucent());
+        Frustum frustum = context.frustum();
+        PoseStack view = context.matrixStack();
+        int quads;
+        if (SUPPORTS_IRIS && IrisGlassRenderSupport.isShaderPackInUse()) {
+            if (IrisGlassRenderSupport.isRenderingShadowPass()) {
+                return;
+            }
+            quads = renderWithIris(level, camera, view.last().pose(), frustum, false);
+        } else {
+            quads = submitGlass(level, camera, view, frustum, RenderType.translucent(), false);
+        }
+
+        if (quads > 0 && DRAW_REPORTED.compareAndSet(false, true)) {
+            LOGGER.info("Submitted {} camera-sorted connected glass quads", quads);
+        }
+    }
+
+    public static void renderShadows(ClientLevel level, Vec3 camera, Matrix4f view, Frustum frustum) {
+        if (!hasGlassToDraw(level)) {
+            return;
+        }
+
+        int quads = renderWithIris(level, camera, view, frustum, true);
+        if (quads > 0 && SHADOW_REPORTED.compareAndSet(false, true)) {
+            LOGGER.info("Submitted {} connected glass quads to the Iris translucent shadow pass", quads);
+        }
+    }
+
+    private static boolean hasGlassToDraw(ClientLevel level) {
+        return level != null && level == trackedLevel && !BLOCKS.isEmpty()
+                && CleanAndClearGlassConfig.get().enabled();
+    }
+
+    private static int renderWithIris(ClientLevel level, Vec3 camera, Matrix4f view, Frustum frustum, boolean shadow) {
+        // Keep the vertices camera-relative. Iris applies the view via OpenGL's model-view matrix.
+        PoseStack localPose = new PoseStack();
+        return IrisGlassRenderSupport.drawTerrain(view, shadow,
+                layer -> submitGlass(level, camera, localPose, frustum, layer, true));
+    }
+
+    private static int submitGlass(
+            ClientLevel level, Vec3 camera, PoseStack poseStack, Frustum frustum, RenderType layer, boolean irisFormat
+    ) {
+        VertexConsumer consumer = BUFFER_SOURCE.getBuffer(layer);
         int submittedQuads = 0;
 
         for (CachedBlock cached : BLOCKS.values()) {
@@ -113,46 +161,35 @@ public final class AccurateGlassRenderer {
                 continue;
             }
 
-            if (context.frustum() != null && !context.frustum().isVisible(new AABB(cached.pos))) {
+            if (frustum != null && !frustum.isVisible(new AABB(cached.pos))) {
                 continue;
             }
 
+            double x = cached.pos.getX() - camera.x;
+            double y = cached.pos.getY() - camera.y;
+            double z = cached.pos.getZ() - camera.z;
             poseStack.pushPose();
-            poseStack.translate(
-                    cached.pos.getX() - camera.x,
-                    cached.pos.getY() - camera.y,
-                    cached.pos.getZ() - camera.z
-            );
-
-            for (BakedQuad quad : cached.quads) {
-                // Sample the light immediately outside each glass surface. This
-                // avoids tinted glass darkening itself by sampling its own
-                // light-blocking block position.
-                int light = LevelRenderer.getLightColor(
-                        level,
-                        cached.pos.relative(quad.getDirection())
-                );
-
-                consumer.putBulkData(
-                        poseStack.last(),
-                        quad,
-                        1.0F,
-                        1.0F,
-                        1.0F,
-                        light,
-                        OverlayTexture.NO_OVERLAY
-                );
-                submittedQuads++;
+            poseStack.translate(x, y, z);
+            if (irisFormat) {
+                IrisGlassRenderSupport.beginBlock(BUFFER, currentState, x, y, z);
             }
 
-            poseStack.popPose();
+            try {
+                for (BakedQuad quad : cached.quads) {
+                    int light = LevelRenderer.getLightColor(level, cached.pos.relative(quad.getDirection()));
+                    consumer.putBulkData(poseStack.last(), quad, 1.0F, 1.0F, 1.0F, light, OverlayTexture.NO_OVERLAY);
+                    submittedQuads++;
+                }
+            } finally {
+                if (irisFormat) {
+                    IrisGlassRenderSupport.endBlock(BUFFER);
+                }
+                poseStack.popPose();
+            }
         }
 
-        BUFFER_SOURCE.endBatch(RenderType.translucent());
-
-        if (submittedQuads > 0 && DRAW_REPORTED.compareAndSet(false, true)) {
-            LOGGER.info("Submitted {} accurate glass quads with the world camera matrix", submittedQuads);
-        }
+        BUFFER_SOURCE.endBatch(layer);
+        return submittedQuads;
     }
 
     private static final class CachedBlock {

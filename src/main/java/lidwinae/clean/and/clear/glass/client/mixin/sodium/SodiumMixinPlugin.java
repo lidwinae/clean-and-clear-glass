@@ -17,6 +17,14 @@ public final class SodiumMixinPlugin implements IMixinConfigPlugin {
         return FabricLoader.getInstance()
                 .getModContainer("sodium")
                 .map(container -> container.getMetadata().getVersion().getFriendlyString().startsWith("0.2.0"))
+                .orElse(false)
+                && (!mixinClassName.endsWith(".IrisShadowRendererMixin") || supportsIris());
+    }
+
+    public static boolean supportsIris() {
+        return FabricLoader.getInstance()
+                .getModContainer("iris")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString().equals("1.4.5"))
                 .orElse(false);
     }
 
