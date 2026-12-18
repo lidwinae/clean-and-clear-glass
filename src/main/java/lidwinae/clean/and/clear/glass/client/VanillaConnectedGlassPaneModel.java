@@ -297,10 +297,7 @@ final class VanillaConnectedGlassPaneModel {
         boolean east = actual.getValue(BlockPane.EAST);
         boolean south = actual.getValue(BlockPane.SOUTH);
         boolean west = actual.getValue(BlockPane.WEST);
-        // In 1.8.9 an isolated pane has four arms, unlike modern panes.
-        if (!north && !east && !south && !west) {
-            north = east = south = west = true;
-        }
+        // Render an isolated pane as a central post, without changing vanilla collision.
         return new PaneConnectionKey(
                 north, east, south, west,
                 connectsToSamePane(level, pos.north(), state),
@@ -333,7 +330,6 @@ final class VanillaConnectedGlassPaneModel {
         boolean e = actual.getValue(BlockPane.EAST);
         boolean s = actual.getValue(BlockPane.SOUTH);
         boolean w = actual.getValue(BlockPane.WEST);
-        if (!n && !e && !s && !w) return true;
         switch (segment) {
             case NORTH: return n;
             case EAST: return e;

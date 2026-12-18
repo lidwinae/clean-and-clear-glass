@@ -6,6 +6,8 @@ A standalone client-side connected rendering mod for vanilla glass blocks and pa
 
 Minecraft 1.8.9 predates Forge's modern ModelData API. A small coremod hook adds the block's position and neighboring states to the normal baked model lookup. Connected geometry is cached and rendered through Minecraft's original renderer. Item models are selected during resource reload; disabling the mod restores vanilla rendering.
 
+An isolated glass pane is rendered as a single central post, matching newer Minecraft versions. Vanilla collision and selection remain unchanged.
+
 OptiFine is optional. For OptiFine 1.8.9 HD U M5, the coremod includes a CTM compatibility hook that leaves C&CG-generated glass quads unchanged; other blocks and the vanilla quads used when C&CG is disabled continue through OptiFine's normal CTM logic. Shader and runtime compatibility should still be tested separately.
 
 ## Development
