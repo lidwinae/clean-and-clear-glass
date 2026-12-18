@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+    id 'net.minecraftforge.renamer' version '1.1.8'
+}
+
+version = '1.12.2'
+group = 'lidwinae.clean.and.clear.glass'
+base.archivesName = 'cleanandclearglass'
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: 'stable', version: '39-1.12'
+    runs {
+        register('client') {
+            workingDir.convention layout.projectDirectory.dir('run')
+            systemProperty 'fml.coreMods.load', 'lidwinae.clean.and.clear.glass.core.GlassLoadingPlugin'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven { url = 'https://maven.minecraftforge.net/releases/' }
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:1.12.2-14.23.5.2864')
+}
+
+tasks.named('jar', Jar) {
+    from('LICENSE.md')
+    archiveClassifier = 'unobfuscated'
+    manifest.attributes(
+            'FMLCorePlugin': 'lidwinae.clean.and.clear.glass.core.GlassLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+    )
+}
+
+renamer.mappings.from minecraft.dependency.toSrgFile
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = ''
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

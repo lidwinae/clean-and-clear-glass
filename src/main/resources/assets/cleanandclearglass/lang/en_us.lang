@@ -1,0 +1,12 @@
+key.cleanandclearglass.settings=Open Clean and Clear Glass Settings
+key.categories.cleanandclearglass=Clean and Clear Glass
+screen.cleanandclearglass.settings=Clean and Clear Glass Settings
+option.cleanandclearglass.enabled=Clean and Clear Glass: %s
+option.cleanandclearglass.on=ON
+option.cleanandclearglass.off=OFF
+option.cleanandclearglass.glass=Regular Glass: %s
+option.cleanandclearglass.clear=Clear
+option.cleanandclearglass.subtle=Subtle
+option.cleanandclearglass.key=Shortcut: %s
+option.cleanandclearglass.controls=Change this at Controls
+button.cleanandclearglass.apply=Apply & Reload

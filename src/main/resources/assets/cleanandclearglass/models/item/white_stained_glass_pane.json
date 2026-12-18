@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cleanandclearglass:blocks/white_stained_glass"
+  }
+}
