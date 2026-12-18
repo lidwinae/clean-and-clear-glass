@@ -6,10 +6,6 @@
     <td><a href="https://github.com/lidwinae/clean-and-clear-glass/releases">https://github.com/lidwinae/clean-and-clear-glass/releases</a></td>
   </tr>
   <tr>
-    <td><strong>Google Sites</strong></td>
-    <td><a href="https://sites.google.com/view/lidwinae/mods/clean-and-clear-glass">https://sites.google.com/view/lidwinae/mods/clean-and-clear-glass</a></td>
-  </tr>
-  <tr>
     <td><strong>CurseForge</strong></td>
     <td><a href="https://www.curseforge.com/minecraft/mc-mods/clean-and-clear-glass">https://www.curseforge.com/minecraft/mc-mods/clean-and-clear-glass</a></td>
   </tr>
