@@ -2,11 +2,11 @@
 {
   "modid": "cleanandclearglass",
   "name": "Clean and Clear Glass",
-  "description": "Standalone client-side connected glass rendering for Minecraft Forge 1.8.9.",
+  "description": "A standalone client-side mod that provides clean, clear, and connected rendering for vanilla glass blocks and glass panes.",
   "version": "1.8.9",
   "mcversion": "1.8.9",
   "url": "https://github.com/lidwinae/clean-and-clear-glass",
-  "authorList": ["Lidwinae"],
+  "authorList": ["lidwinae"],
   "logoFile": "assets/cleanandclearglass/icon.png",
   "screenshots": [],
   "dependencies": []
