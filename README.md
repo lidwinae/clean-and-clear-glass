@@ -16,6 +16,8 @@ No custom blocks or gameplay changes are introduced. Fabric API, Indium, and Con
 - Java 17 runtime and compilation target
 - `gradlew runClient` to test, `gradlew build` to build
 
+Optional local testing flags: `-PtestMesa`, `-PtestEmbeddium`, and `-PtestOculus` (includes Embeddium). These require locally prepared test files under the ignored `run/mesa-test` directory and are not needed to build or use the mod.
+
 The distributable JAR is the renamed artifact without the `-unobfuscated` suffix.
 
 Licensed under the [Lidwinae Mod License v1.0](LICENSE.md).
