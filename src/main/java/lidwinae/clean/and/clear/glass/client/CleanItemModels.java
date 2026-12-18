@@ -8,19 +8,21 @@ import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
+import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 
 final class CleanItemModels {
     private static final String[] COLORS = {
@@ -99,7 +101,7 @@ final class CleanItemModels {
         for (Definition definition : ALL_DEFINITIONS) {
             event.register(
                     definition.key(),
-                    new SimpleUnbakedStandaloneModel<>(
+                    new CompatibleStandaloneModel<>(
                             definition.modelId(),
                             CleanItemModels::bakeItemModel
                     )
@@ -155,8 +157,7 @@ final class CleanItemModels {
 
     private static ItemModel bakeItemModel(
             ResolvedModel model,
-            ModelBaker baker,
-            ModelDebugName debugName
+            ModelBaker baker
     ) {
         TextureSlots slots = model.getTopTextureSlots();
 
@@ -179,6 +180,27 @@ final class CleanItemModels {
                 properties,
                 new Matrix4f()
         );
+    }
+
+    // NeoForge 26.1 uses bake(baker); 26.1.1 and 26.1.2 use bake(baker, debugName).
+    // Keep T generic so both methods have the interface's erased Object return type.
+    private record CompatibleStandaloneModel<T>(
+            Identifier modelId,
+            BiFunction<ResolvedModel, ModelBaker, T> factory
+    ) implements UnbakedStandaloneModel<T> {
+        @Override
+        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+            resolver.markDependency(modelId);
+        }
+
+        // Intentionally no @Override on either overload: both API revisions can compile this class.
+        public T bake(ModelBaker baker) {
+            return factory.apply(baker.getModel(modelId), baker);
+        }
+
+        public T bake(ModelBaker baker, ModelDebugName debugName) {
+            return bake(baker);
+        }
     }
 
     private static void replaceFixed(
