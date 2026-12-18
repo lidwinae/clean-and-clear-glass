@@ -90,10 +90,7 @@ final class CleanItemModels {
         }
     }
 
-    static void replace(ModelEvent.ModifyBakingResult event) {
-        Map<ResourceLocation, BakedModel> models =
-                event.getModels();
-
+    static void replace(Map<ResourceLocation, BakedModel> models) {
         replaceFixed(
                 models,
                 minecraft("glass"),

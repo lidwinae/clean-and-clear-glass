@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Small quad builder for Minecraft 1.21.1's legacy baked-quad format.
+ * Small quad builder for Minecraft 1.20.1's baked-quad format.
  *
  * <p>The connected-model geometry uses normalized block coordinates and
  * normalized sprite coordinates. This class converts those values to the
@@ -248,13 +248,11 @@ final class NeoQuadEmitter {
 
         ForgeHooksClient.fillNormal(vertices, face);
 
-        BakedQuad quad = new BakedQuad(
+        BakedQuad quad = new ConnectedGlassQuad(
                 vertices,
-                -1,
                 face,
                 usedSprite,
-                shade,
-                false
+                shade
         );
 
         if (cullFace == null) {

@@ -44,7 +44,6 @@ public final class CleanAndClearGlassClient {
 
         modBus.addListener(this::registerKeyMappings);
         modBus.addListener(GlassModelHandler::registerAdditionalModels);
-        modBus.addListener(GlassModelHandler::modifyBakingResult);
 
         MinecraftForge.EVENT_BUS.addListener(this::onClientTick);
     }

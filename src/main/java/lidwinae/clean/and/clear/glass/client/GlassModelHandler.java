@@ -2,8 +2,10 @@ package lidwinae.clean.and.clear.glass.client;
 
 import lidwinae.clean.and.clear.glass.CleanandClearGlass;
 import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -65,84 +67,54 @@ public final class GlassModelHandler {
             ModelEvent.RegisterAdditional event
     ) {
         CleanItemModels.register(event);
-        // The older Forge bake event has no texture getter. Register small
-        // models for the four surface textures not used by held items.
-        for (String texture : Set.of("glass_center_subtle", "tinted_glass_center",
-                "tinted_glass_center_visible", "tinted_glass_center_clear")) {
-            event.register(modelId(texture));
-        }
     }
 
-    public static void modifyBakingResult(
-            ModelEvent.ModifyBakingResult event
+    /** Runs after BakingCompleted, just before the final block model cache is installed. */
+    public static Map<BlockState, BakedModel> finishBaking(
+            Map<BlockState, BakedModel> cache,
+            ModelManager manager
     ) {
         if (!CleanAndClearGlassConfig.enabled()) {
-            return;
+            return cache;
         }
 
-        CleanItemModels.replace(event);
+        Map<ResourceLocation, BakedModel> models = manager.getModelBakery().getBakedTopLevelModels();
+        CleanItemModels.replace(models);
 
-        Map<ResourceLocation, BakedModel> models =
-                event.getModels();
-
-        // Additional models have already been baked with the current atlas.
-        // Their particle sprites give us the exact texture without consulting
-        // Minecraft's model manager while resources are still reloading.
-        Function<String, TextureAtlasSprite> sprites = texture -> {
-            BakedModel model = models.get(modelId(texture));
-            if (model == null) {
-                throw new IllegalStateException("Missing C&CG model for " + texture);
-            }
-            return model.getParticleIcon();
-        };
+        // Use the uploaded atlas directly; other mods may wrap the baked models.
+        TextureAtlas atlas = manager.getAtlas(TextureAtlas.LOCATION_BLOCKS);
+        Function<String, TextureAtlasSprite> sprites = texture -> atlas.getSprite(
+                new ResourceLocation(CleanandClearGlass.MODID, "block/" + texture));
 
         for (Block block : GLASS_BLOCKS) {
+            BakedModel connected = connectedBlockModel(block, sprites);
             for (BlockState state
                     : block.getStateDefinition()
                     .getPossibleStates()) {
                 ModelResourceLocation location =
                         BlockModelShaper.stateToModelLocation(state);
 
-                BakedModel original = models.get(location);
-
-                if (original != null) {
-                    models.put(
-                            location,
-                            connectedBlockModel(
-                                    original,
-                                    block,
-                                    sprites
-                            )
-                    );
-                }
+                models.put(location, connected);
+                cache.put(state, connected);
             }
         }
 
         for (Block block : GLASS_PANES) {
+            BakedModel connected = connectedPaneModel(block, sprites);
             for (BlockState state
                     : block.getStateDefinition()
                     .getPossibleStates()) {
                 ModelResourceLocation location =
                         BlockModelShaper.stateToModelLocation(state);
 
-                BakedModel original = models.get(location);
-
-                if (original != null) {
-                    models.put(
-                            location,
-                            connectedPaneModel(
-                                    original,
-                                    block,
-                                    sprites
-                            )
-                    );
-                }
+                models.put(location, connected);
+                cache.put(state, connected);
             }
         }
+        return cache;
     }
 
     private static BakedModel connectedBlockModel(
-            BakedModel original,
             Block block,
             Function<String, TextureAtlasSprite> sprites
     ) {
@@ -151,7 +123,6 @@ public final class GlassModelHandler {
                     CleanAndClearGlassConfig.tintedGlassStyle();
 
             return new VanillaConnectedGlassModel(
-                    original,
                     sprite(sprites, style.edgeTexture()),
                     sprite(sprites, style.centerTexture()),
                     true,
@@ -170,7 +141,6 @@ public final class GlassModelHandler {
 
         if (centerTexture != null) {
             return new VanillaConnectedGlassModel(
-                    original,
                     edge,
                     sprite(sprites, centerTexture),
                     true,
@@ -179,13 +149,11 @@ public final class GlassModelHandler {
         }
 
         return new VanillaConnectedGlassModel(
-                original,
                 edge
         );
     }
 
     private static BakedModel connectedPaneModel(
-            BakedModel original,
             Block block,
             Function<String, TextureAtlasSprite> sprites
     ) {
@@ -200,14 +168,12 @@ public final class GlassModelHandler {
 
         if (centerTexture != null) {
             return new VanillaConnectedGlassPaneModel(
-                    original,
                     edge,
                     sprite(sprites, centerTexture)
             );
         }
 
         return new VanillaConnectedGlassPaneModel(
-                original,
                 edge
         );
     }
@@ -217,11 +183,6 @@ public final class GlassModelHandler {
             String textureName
     ) {
         return getter.apply(textureName);
-    }
-
-    private static ResourceLocation modelId(String textureName) {
-        return new ResourceLocation(CleanandClearGlass.MODID,
-                "block/" + textureName + (textureName.contains("_center") ? "" : "_item"));
     }
 
     private static String textureName(Block block) {

@@ -6,7 +6,9 @@ Open the settings with Alt + G or the Config button in the Mods screen. Regular 
 
 ## How it works
 
-The mod wraps vanilla baked models using Forge's model data API. It checks neighboring glass, caches the required quads by connection state, and lets Minecraft's normal chunk renderer draw them. Tinted glass surfaces meet their borders on the same plane to prevent thin transparent lines at inside corners. Item models are selected during resource reload.
+The mod uses Forge's model data API to check neighboring glass, cache quads by connection state, and draw them through Minecraft's normal chunk renderer. Tinted glass surfaces meet their borders on the same plane to prevent thin transparent lines at inside corners. Item models are selected during resource reload.
+
+While enabled, C&CG installs its own vanilla glass models after other mods finish baking. The optional OptiFine I6 CTM hook also skips C&CG-generated quads. Other blocks retain their own connected textures, and disabling C&CG restores the normal resource-pack and mod behavior. Compatibility with individual CTM mods and OptiFine still requires in-game testing.
 
 No custom blocks or gameplay changes are introduced. Fabric API, Indium, and Continuity are not required. Compatibility with optional rendering mods and shader packs must be tested separately.
 

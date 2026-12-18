@@ -3,14 +3,12 @@ package lidwinae.clean.and.clear.glass.client;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 public final class VanillaConnectedGlassPaneModel
-        extends BakedModelWrapper<BakedModel> {
+        extends ConnectedGlassModel {
     private static final ModelProperty<PaneConnectionKey> CONNECTIONS =
             new ModelProperty<>();
 
@@ -49,18 +47,16 @@ public final class VanillaConnectedGlassPaneModel
             quadCache = new ConcurrentHashMap<>();
 
     public VanillaConnectedGlassPaneModel(
-            BakedModel wrapped,
             TextureAtlasSprite material
     ) {
-        this(wrapped, material, null);
+        this(material, null);
     }
 
     public VanillaConnectedGlassPaneModel(
-            BakedModel wrapped,
             TextureAtlasSprite edgeMaterial,
             TextureAtlasSprite centerMaterial
     ) {
-        super(wrapped);
+        super(edgeMaterial, false);
         this.edgeMaterial = edgeMaterial;
         this.centerMaterial = centerMaterial;
     }
