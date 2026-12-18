@@ -82,7 +82,8 @@ public final class GlassModelHandler {
                                             sprites,
                                             style.centerTexture()
                                     ),
-                                    true
+                                    true,
+                                    false
                             );
                         }
 
@@ -104,6 +105,7 @@ public final class GlassModelHandler {
                                                     .glassStyle()
                                                     .centerTexture()
                                     ),
+                                    true,
                                     true
                             );
                         }

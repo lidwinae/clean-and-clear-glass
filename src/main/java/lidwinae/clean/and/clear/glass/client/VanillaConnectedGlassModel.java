@@ -24,24 +24,27 @@ public final class VanillaConnectedGlassModel
     private final TextureAtlasSprite edgeMaterial;
     private final TextureAtlasSprite centerMaterial;
     private final boolean useFullCenterTexture;
+    private final float centerDepth;
 
     public VanillaConnectedGlassModel(
             BlockStateModel wrapped,
             TextureAtlasSprite material
     ) {
-        this(wrapped, material, material, false);
+        this(wrapped, material, material, false, false);
     }
 
     public VanillaConnectedGlassModel(
             BlockStateModel wrapped,
             TextureAtlasSprite edgeMaterial,
             TextureAtlasSprite centerMaterial,
-            boolean useFullCenterTexture
+            boolean useFullCenterTexture,
+            boolean layeredCenter
     ) {
         super(wrapped);
         this.edgeMaterial = edgeMaterial;
         this.centerMaterial = centerMaterial;
         this.useFullCenterTexture = useFullCenterTexture;
+        this.centerDepth = layeredCenter ? LAYERED_CENTER_DEPTH : 0;
     }
 
     @Override
@@ -342,7 +345,7 @@ public final class VanillaConnectedGlassModel
                 .emit();
     }
 
-    private static void emitCenter(
+    private void emitCenter(
             NeoQuadEmitter emitter,
             TextureAtlasSprite material,
             Direction face,
@@ -352,22 +355,22 @@ public final class VanillaConnectedGlassModel
             boolean connectTop,
             boolean fullTexture
     ) {
-        float left = fullTexture || connectLeft ? 0 : T;
-        float bottom = fullTexture || connectBottom ? 0 : T;
-        float right = fullTexture || connectRight ? 1 : 1 - T;
-        float top = fullTexture || connectTop ? 1 : 1 - T;
+        // Tinted glass meets its borders and adjacent faces on the block face.
+        boolean layered = centerDepth > 0;
+        float left = layered || connectLeft ? 0 : T;
+        float bottom = layered || connectBottom ? 0 : T;
+        float right = layered || connectRight ? 1 : 1 - T;
+        float top = layered || connectTop ? 1 : 1 - T;
 
+        // Crop full-face textures without stretching the marks. Texture V runs downwards.
         float uvLeft =
-                fullTexture ? 0 : CENTER_UV_MIN;
+                fullTexture ? left : CENTER_UV_MIN;
         float uvBottom =
-                fullTexture ? 0 : CENTER_UV_MIN;
+                fullTexture ? 1 - top : CENTER_UV_MIN;
         float uvRight =
-                fullTexture ? 1 : CENTER_UV_MAX;
+                fullTexture ? right : CENTER_UV_MAX;
         float uvTop =
-                fullTexture ? 1 : CENTER_UV_MAX;
-
-        float depth =
-                fullTexture ? LAYERED_CENTER_DEPTH : 0;
+                fullTexture ? 1 - bottom : CENTER_UV_MAX;
 
         emitter.square(
                         face,
@@ -375,7 +378,7 @@ public final class VanillaConnectedGlassModel
                         bottom,
                         right,
                         top,
-                        depth
+                        centerDepth
                 )
                 .uv(0, uvLeft, uvBottom)
                 .uv(1, uvLeft, uvTop)
