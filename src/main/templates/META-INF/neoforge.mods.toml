@@ -6,7 +6,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 logoFile="assets/cleanandclearglass/icon.png"
 logoBlur=true
-authors="Lidwinae"
+authors="lidwinae"
 description='''
 A standalone client-side mod that provides clean, clear, and connected rendering for vanilla glass blocks and glass panes.
 '''
