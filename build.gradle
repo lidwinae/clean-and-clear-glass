@@ -26,7 +26,16 @@ repositories {
     maven { url = 'https://maven.minecraftforge.net/releases/' }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    mavenCentral()
+    mavenCentral {
+        content {
+            excludeModule 'net.minecraftforge', 'legacydev'
+        }
+    }
+}
+
+// Forge 1.12.2 requests 0.2.3.+. Pin the version used by the tested local build.
+configurations.configureEach {
+    resolutionStrategy.force 'net.minecraftforge:legacydev:0.2.3.1'
 }
 
 dependencies {
