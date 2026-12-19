@@ -59,7 +59,8 @@ final class VanillaConnectedGlassPaneModel {
     private LegacyQuadEmitter.QuadSet buildQuads(
             PaneConnectionKey key
     ) {
-        LegacyQuadEmitter emitter = new LegacyQuadEmitter();
+        // Vanilla 1.8.9 pane elements explicitly disable directional shading.
+        LegacyQuadEmitter emitter = new LegacyQuadEmitter(false);
 
         boolean north = key.north();
         boolean east = key.east();

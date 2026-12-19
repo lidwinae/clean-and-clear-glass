@@ -41,7 +41,7 @@ final class VanillaConnectedGlassModel {
     private LegacyQuadEmitter.QuadSet buildQuads(
             ConnectionKey key
     ) {
-        LegacyQuadEmitter emitter = new LegacyQuadEmitter();
+        LegacyQuadEmitter emitter = new LegacyQuadEmitter(true);
 
         boolean up = key.up();
         boolean down = key.down();

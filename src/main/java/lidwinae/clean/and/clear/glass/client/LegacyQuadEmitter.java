@@ -42,8 +42,10 @@ final class LegacyQuadEmitter {
     private EnumFacing nominalFace;
     private EnumFacing cullFace;
     private TextureAtlasSprite sprite;
+    private final boolean diffuseShade;
 
-    LegacyQuadEmitter() {
+    LegacyQuadEmitter(boolean diffuseShade) {
+        this.diffuseShade = diffuseShade;
         for (EnumFacing direction : EnumFacing.values()) {
             culled.put(direction, new ArrayList<>());
         }
@@ -222,7 +224,7 @@ final class LegacyQuadEmitter {
         );
 
         // Minecraft 1.8.9 stores vanilla directional shading in the vertex color.
-        int brightness = (int) (LightUtil.diffuseLight(face) * 255.0F);
+        int brightness = diffuseShade ? (int) (LightUtil.diffuseLight(face) * 255.0F) : 255;
         int shadeColor = 0xFF000000 | brightness << 16 | brightness << 8 | brightness;
         int[] vertices = new int[28];
 
