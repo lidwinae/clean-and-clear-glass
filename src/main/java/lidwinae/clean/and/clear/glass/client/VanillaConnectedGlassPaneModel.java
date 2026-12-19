@@ -5,7 +5,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.block.BlockPane;
+import net.minecraft.block.BlockStainedGlass;
+import net.minecraft.block.BlockStainedGlassPane;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -308,10 +311,10 @@ final class VanillaConnectedGlassPaneModel {
         boolean west = actual.getValue(BlockPane.WEST);
         return new PaneConnectionKey(
                 north, east, south, west,
-                connectsToSamePane(level, pos.north(), state),
-                connectsToSamePane(level, pos.east(), state),
-                connectsToSamePane(level, pos.south(), state),
-                connectsToSamePane(level, pos.west(), state),
+                connectsToMatchingGlass(level, pos.north(), state),
+                connectsToMatchingGlass(level, pos.east(), state),
+                connectsToMatchingGlass(level, pos.south(), state),
+                connectsToMatchingGlass(level, pos.west(), state),
                 hasSamePaneSegment(level, pos.up(), state, null),
                 hasSamePaneSegment(level, pos.down(), state, null),
                 hasSamePaneSegment(level, pos.up(), state, EnumFacing.NORTH),
@@ -325,8 +328,17 @@ final class VanillaConnectedGlassPaneModel {
         );
     }
 
-    private static boolean connectsToSamePane(IBlockAccess level, BlockPos pos, IBlockState state) {
-        return GlassModels.sameGlass(state, level.getBlockState(pos));
+    private static boolean connectsToMatchingGlass(IBlockAccess level, BlockPos pos, IBlockState state) {
+        IBlockState other = level.getBlockState(pos);
+        if (GlassModels.sameGlass(state, other)) return true;
+
+        // Matching glass blocks hide the pane end cap and its vertical border.
+        if (state.getBlock() == Blocks.GLASS_PANE) {
+            return other.getBlock() == Blocks.GLASS;
+        }
+        return state.getBlock() == Blocks.STAINED_GLASS_PANE
+                && other.getBlock() == Blocks.STAINED_GLASS
+                && state.getValue(BlockStainedGlassPane.COLOR) == other.getValue(BlockStainedGlass.COLOR);
     }
 
     private static boolean hasSamePaneSegment(IBlockAccess level, BlockPos pos, IBlockState state, EnumFacing segment) {
