@@ -36,12 +36,16 @@ public final class CleanAndClearGlassClient {
     }
 
     private void setup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> ClientRegistry.registerKeyBinding(OPEN_SETTINGS));
+        event.enqueueWork(() -> {
+            ClientRegistry.registerKeyBinding(OPEN_SETTINGS);
+            AccurateGlassRenderer.initialize();
+        });
     }
 
     private void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getInstance();
+        AccurateGlassRenderer.updateLevel(minecraft.level);
         while (OPEN_SETTINGS.consumeClick()) {
             if (minecraft.screen == null) minecraft.setScreen(new CleanAndClearGlassSettingsScreen(null));
         }

@@ -73,6 +73,7 @@ public final class GlassModelHandler {
 
     /** Runs after Forge's ModelBakeEvent and before the block-state model cache is rebuilt. */
     public static void finishBaking(ModelManager manager, ModelBakery bakery) {
+        AccurateGlassRenderer.clear();
         if (!CleanAndClearGlassConfig.enabled()) return;
         Map<ResourceLocation, IBakedModel> models = bakery.getBakedTopLevelModels();
         AtlasTexture atlas = manager.getAtlas(AtlasTexture.LOCATION_BLOCKS);

@@ -10,6 +10,8 @@ The mod uses Forge's model data API to check neighboring glass, cache connected 
 
 The render-layer hook preserves the vanilla glass layers even if another CTM mod registers a different layer for those blocks.
 
+With optional Rubidium 0.2.13 or Embeddium 0.3.18, C&CG uses a separate camera-sorted pass for stained glass blocks and panes. Regular glass stays in the chunk renderer. With Oculus 1.4.8, the same stained glass quads also participate in translucent shadows when the shader pack enables them. Other blocks retain the renderer's normal behavior, and C&CG does not change its video settings. Unsupported renderer versions use the normal model path.
+
 No new blocks or gameplay changes are introduced. OptiFine, CTM, and other rendering mods are not required. Compatibility with optional rendering mods and shaders requires in-game testing.
 
 ## Development

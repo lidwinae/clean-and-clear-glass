@@ -16,7 +16,73 @@ function initializeCoreMod() {
     var ctmDesc = '(Lnet/minecraft/world/IBlockDisplayReader;Lnet/minecraft/block/BlockState;'
         + 'Lnet/minecraft/util/math/BlockPos;' + quad + renderEnv + ')[' + quad;
 
+    var renderer = client + 'AccurateGlassRenderer';
+    var matrix = 'Lcom/mojang/blaze3d/matrix/MatrixStack;';
+    var layer = 'Lnet/minecraft/client/renderer/RenderType;';
+    var frustum = 'Lnet/minecraft/client/renderer/culling/ClippingHelper;';
+    var world = 'Lnet/minecraft/world/IBlockDisplayReader;';
+    var state = 'Lnet/minecraft/block/BlockState;';
+    var pos = 'Lnet/minecraft/util/math/BlockPos;';
+    var model = 'Lnet/minecraft/client/renderer/model/IBakedModel;';
+    var data = 'Lnet/minecraftforge/client/model/data/IModelData;';
+
     return {
+        'accurate_glass_capture': {
+            'target': { 'type': 'CLASS', 'name': 'me.jellysquid.mods.sodium.client.render.pipeline.BlockRenderer' },
+            'transformer': function (node) {
+                for (var i = 0; i < node.methods.size(); ++i) {
+                    var method = node.methods.get(i);
+                    if (method.name !== 'renderModel' || method.desc !== '(' + world + state + pos + model
+                        + 'Lme/jellysquid/mods/sodium/client/render/chunk/compile/buffers/ChunkModelBuffers;ZJ' + data + ')Z') continue;
+                    var original = new LabelNode();
+                    var hook = new InsnList();
+                    for (var n = 1; n <= 4; ++n) hook.add(new VarInsnNode(Opcodes.ALOAD, n));
+                    hook.add(new VarInsnNode(Opcodes.ILOAD, 6));
+                    hook.add(new VarInsnNode(Opcodes.LLOAD, 7));
+                    hook.add(new VarInsnNode(Opcodes.ALOAD, 9));
+                    hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, renderer, 'capture',
+                        '(' + world + state + pos + model + 'ZJ' + data + ')Z', false));
+                    hook.add(new JumpInsnNode(Opcodes.IFEQ, original));
+                    hook.add(new InsnNode(Opcodes.ICONST_0));
+                    hook.add(new InsnNode(Opcodes.IRETURN));
+                    hook.add(original);
+                    method.instructions.insert(hook);
+                    ASMAPI.log('INFO', 'C&CG: installed accurate glass capture hook');
+                    return node;
+                }
+                ASMAPI.log('WARN', 'C&CG: accurate glass capture target not recognized');
+                return node;
+            }
+        },
+        'accurate_glass_pass': {
+            'target': { 'type': 'CLASS', 'name': 'me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer' },
+            'transformer': function (node) {
+                for (var i = 0; i < node.methods.size(); ++i) {
+                    var method = node.methods.get(i);
+                    if (method.name === 'updateChunks' && method.desc === '(Lnet/minecraft/client/renderer/ActiveRenderInfo;' + frustum + 'ZIZ)V') {
+                        var hook = new InsnList();
+                        hook.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                        hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, renderer, 'setFrustum', '(' + frustum + ')V', false));
+                        method.instructions.insert(hook);
+                    }
+                    if (method.name !== 'drawChunkLayer' || method.desc !== '(' + layer + matrix + 'DDD)V') continue;
+                    var instructions = method.instructions.toArray();
+                    for (var j = 0; j < instructions.length; ++j) {
+                        if (instructions[j].getOpcode() !== Opcodes.RETURN) continue;
+                        var draw = new InsnList();
+                        draw.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                        draw.add(new VarInsnNode(Opcodes.ALOAD, 2));
+                        draw.add(new VarInsnNode(Opcodes.DLOAD, 3));
+                        draw.add(new VarInsnNode(Opcodes.DLOAD, 5));
+                        draw.add(new VarInsnNode(Opcodes.DLOAD, 7));
+                        draw.add(new MethodInsnNode(Opcodes.INVOKESTATIC, renderer, 'draw', '(' + layer + matrix + 'DDD)V', false));
+                        method.instructions.insertBefore(instructions[j], draw);
+                    }
+                    ASMAPI.log('INFO', 'C&CG: installed accurate glass render-pass hook');
+                }
+                return node;
+            }
+        },
         'final_glass_models': {
             'target': { 'type': 'CLASS', 'name': 'net.minecraft.client.renderer.model.ModelManager' },
             'transformer': function (node) {
