@@ -299,7 +299,6 @@ final class VanillaConnectedGlassPaneModel {
         emitter.nominalFace(face)
                 .cullFace(null)
                 .spriteBake(material, LegacyQuadEmitter.BAKE_NORMALIZED)
-                .diffuseShade(false)
                 .emit();
     }
 
@@ -551,7 +550,6 @@ final class VanillaConnectedGlassPaneModel {
         emitter.nominalFace(face)
                 .cullFace(null)
                 .spriteBake(material, LegacyQuadEmitter.BAKE_NORMALIZED)
-                .diffuseShade(false)
                 .emit();
     }
 
@@ -637,7 +635,6 @@ final class VanillaConnectedGlassPaneModel {
         emitter.nominalFace(face)
                 .cullFace(null)
                 .spriteBake(material, LegacyQuadEmitter.BAKE_NORMALIZED)
-                .diffuseShade(false)
                 .emit();
     }
 
@@ -826,7 +823,6 @@ final class VanillaConnectedGlassPaneModel {
         emitter.nominalFace(face)
                 .cullFace(null)
                 .spriteBake(material, LegacyQuadEmitter.BAKE_NORMALIZED)
-                .diffuseShade(false)
                 .emit();
     }
 
@@ -923,7 +919,6 @@ final class VanillaConnectedGlassPaneModel {
         emitter.nominalFace(face)
                 .cullFace(null)
                 .spriteBake(material, LegacyQuadEmitter.BAKE_NORMALIZED)
-                .diffuseShade(false)
                 .emit();
     }
 

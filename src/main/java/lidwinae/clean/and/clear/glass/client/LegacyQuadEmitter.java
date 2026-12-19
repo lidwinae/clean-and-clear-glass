@@ -3,6 +3,7 @@ package lidwinae.clean.and.clear.glass.client;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.EnumFacing;
+import net.minecraftforge.client.model.pipeline.LightUtil;
 import javax.vecmath.Vector3f;
 import java.util.Collections;
 
@@ -41,7 +42,6 @@ final class LegacyQuadEmitter {
     private EnumFacing nominalFace;
     private EnumFacing cullFace;
     private TextureAtlasSprite sprite;
-    private boolean shade = true;
 
     LegacyQuadEmitter() {
         for (EnumFacing direction : EnumFacing.values()) {
@@ -76,11 +76,6 @@ final class LegacyQuadEmitter {
 
     LegacyQuadEmitter cullFace(EnumFacing face) {
         this.cullFace = face;
-        return this;
-    }
-
-    LegacyQuadEmitter diffuseShade(boolean shade) {
-        this.shade = shade;
         return this;
     }
 
@@ -226,6 +221,9 @@ final class LegacyQuadEmitter {
                 "Quad has no texture sprite"
         );
 
+        // Minecraft 1.8.9 stores vanilla directional shading in the vertex color.
+        int brightness = (int) (LightUtil.diffuseLight(face) * 255.0F);
+        int shadeColor = 0xFF000000 | brightness << 16 | brightness << 8 | brightness;
         int[] vertices = new int[28];
 
         for (int vertex = 0; vertex < 4; vertex++) {
@@ -238,7 +236,7 @@ final class LegacyQuadEmitter {
                     Float.floatToRawIntBits(position.y);
             vertices[offset + 2] =
                     Float.floatToRawIntBits(position.z);
-            vertices[offset + 3] = -1;
+            vertices[offset + 3] = shadeColor;
             vertices[offset + 4] =
                     Float.floatToRawIntBits(
                             usedSprite.getInterpolatedU(u[vertex] * 16.0F)
@@ -336,7 +334,6 @@ final class LegacyQuadEmitter {
         nominalFace = null;
         cullFace = null;
         sprite = null;
-        shade = true;
     }
 
     static final class QuadSet {

@@ -316,7 +316,6 @@ final class VanillaConnectedGlassModel {
                         material,
                         LegacyQuadEmitter.BAKE_LOCK_UV
                 )
-                .diffuseShade(false)
                 .emit();
     }
 
@@ -363,7 +362,6 @@ final class VanillaConnectedGlassModel {
                         material,
                         LegacyQuadEmitter.BAKE_NORMALIZED
                 )
-                .diffuseShade(false)
                 .emit();
     }
 
