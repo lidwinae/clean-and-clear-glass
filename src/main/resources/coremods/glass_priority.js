@@ -45,6 +45,38 @@ function initializeCoreMod() {
                 return node;
             }
         },
+        'glass_render_layer': {
+            'target': { 'type': 'CLASS', 'name': 'net.minecraft.client.renderer.RenderTypeLookup' },
+            'transformer': function (node) {
+                for (var i = 0; i < node.methods.size(); ++i) {
+                    var method = node.methods.get(i);
+                    if (method.name !== 'canRenderInLayer'
+                        || method.desc !== '(Lnet/minecraft/block/BlockState;Lnet/minecraft/client/renderer/RenderType;)Z') continue;
+                    var original = new LabelNode();
+                    var notEqual = new LabelNode();
+                    var guard = new InsnList();
+                    guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, client + 'GlassModelHandler',
+                        'glassRenderLayer', '(Lnet/minecraft/block/BlockState;)Lnet/minecraft/client/renderer/RenderType;', false));
+                    guard.add(new InsnNode(Opcodes.DUP));
+                    guard.add(new JumpInsnNode(Opcodes.IFNULL, original));
+                    guard.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                    guard.add(new JumpInsnNode(Opcodes.IF_ACMPNE, notEqual));
+                    guard.add(new InsnNode(Opcodes.ICONST_1));
+                    guard.add(new InsnNode(Opcodes.IRETURN));
+                    guard.add(notEqual);
+                    guard.add(new InsnNode(Opcodes.ICONST_0));
+                    guard.add(new InsnNode(Opcodes.IRETURN));
+                    guard.add(original);
+                    guard.add(new InsnNode(Opcodes.POP));
+                    method.instructions.insert(guard);
+                    ASMAPI.log('INFO', 'C&CG: installed glass render-layer priority hook');
+                    return node;
+                }
+                ASMAPI.log('WARN', 'C&CG: glass render-layer hook target not recognized');
+                return node;
+            }
+        },
         'optifine_glass_ctm': {
             'target': { 'type': 'CLASS', 'name': 'net.optifine.ConnectedTextures' },
             'transformer': function (node) {

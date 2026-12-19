@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.renderer.BlockModelShapes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.model.IBakedModel;
 import net.minecraft.client.renderer.model.ModelBakery;
 import net.minecraft.client.renderer.model.ModelManager;
@@ -49,6 +50,15 @@ public final class GlassModelHandler {
     }
 
     private GlassModelHandler() {}
+
+    /** Null leaves the original render-layer selection untouched. */
+    public static RenderType glassRenderLayer(BlockState state) {
+        if (!CleanAndClearGlassConfig.enabled()) return null;
+        Block block = state.getBlock();
+        if (block == Blocks.GLASS) return RenderType.cutout();
+        if (block == Blocks.GLASS_PANE) return RenderType.cutoutMipped();
+        return GLASS.containsKey(block) || PANES.containsKey(block) ? RenderType.translucent() : null;
+    }
 
     public static void registerModels(ModelRegistryEvent event) {
         for (String name : GLASS.values()) ModelLoader.addSpecialModel(itemModel(name, false));

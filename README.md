@@ -8,6 +8,8 @@ Use Alt + G or the Config button in the Mods screen to enable or disable C&CG an
 
 The mod uses Forge's model data API to check neighboring glass, cache connected quads, and draw them through the normal chunk renderer. When enabled, C&CG installs its own glass models after other mods finish baking. The optional OptiFine G8 CTM hook prevents its connected textures from modifying C&CG-generated quads. Other blocks keep their own models; disabling C&CG restores normal resource-pack and mod behavior after reloading.
 
+The render-layer hook preserves the vanilla glass layers even if another CTM mod registers a different layer for those blocks.
+
 No new blocks or gameplay changes are introduced. OptiFine, CTM, and other rendering mods are not required. Compatibility with optional rendering mods and shaders requires in-game testing.
 
 ## Development
