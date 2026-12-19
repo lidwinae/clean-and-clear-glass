@@ -10,6 +10,8 @@ The mod uses Forge's model data API to check neighboring glass, cache quads by c
 
 While enabled, C&CG installs its own vanilla glass models after other mods finish baking. The optional OptiFine I6 CTM hook also skips C&CG-generated quads. Other blocks retain their own connected textures, and disabling C&CG restores the normal resource-pack and mod behavior. Compatibility with individual CTM mods and OptiFine still requires in-game testing.
 
+C&CG's glass models also keep the original vanilla cutout and translucent render layers independent of other model modifiers.
+
 No custom blocks or gameplay changes are introduced. Fabric API, Indium, and Continuity are not required. Compatibility with optional rendering mods and shader packs must be tested separately.
 
 ## Development
