@@ -41,7 +41,6 @@ final class LegacyQuadEmitter {
     private EnumFacing nominalFace;
     private EnumFacing cullFace;
     private TextureAtlasSprite sprite;
-    private boolean shade = true;
 
     LegacyQuadEmitter() {
         for (EnumFacing direction : EnumFacing.values()) {
@@ -76,11 +75,6 @@ final class LegacyQuadEmitter {
 
     LegacyQuadEmitter cullFace(EnumFacing face) {
         this.cullFace = face;
-        return this;
-    }
-
-    LegacyQuadEmitter diffuseShade(boolean shade) {
-        this.shade = shade;
         return this;
     }
 
@@ -336,7 +330,6 @@ final class LegacyQuadEmitter {
         nominalFace = null;
         cullFace = null;
         sprite = null;
-        shade = true;
     }
 
     static final class QuadSet {

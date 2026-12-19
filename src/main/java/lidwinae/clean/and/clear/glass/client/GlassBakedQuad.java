@@ -8,6 +8,6 @@ import net.minecraft.util.EnumFacing;
 
 final class GlassBakedQuad extends BakedQuad implements ConnectedGlassQuad {
     GlassBakedQuad(int[] vertices, EnumFacing face, TextureAtlasSprite sprite) {
-        super(vertices, -1, face, sprite, false, DefaultVertexFormats.ITEM);
+        super(vertices, -1, face, sprite, true, DefaultVertexFormats.ITEM);
     }
 }
