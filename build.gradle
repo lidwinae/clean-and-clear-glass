@@ -22,7 +22,16 @@ minecraft {
 }
 
 repositories {
-    minecraft.mavenizer(it)
+    // Compile against the mapped development JAR, never the published Forge artifact.
+    def mappedForge = minecraft.mavenizer(it)
+    exclusiveContent {
+        forRepositories(mappedForge)
+        filter {
+            includeModule 'net.minecraftforge', 'forge'
+            includeModule 'net.minecraft', 'client-extra'
+            includeModule 'net.minecraft', 'mappings_stable'
+        }
+    }
     maven { url = 'https://maven.minecraftforge.net/releases/' }
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven

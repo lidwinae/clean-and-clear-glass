@@ -14,7 +14,8 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          # Legacy Mavenizer artifacts from a failed run must not be restored.
+          cache-disabled: true
       - name: Prepare legacy SpecialSource dependency
         shell: bash
         run: |
@@ -35,7 +36,24 @@ jobs:
           fi
           printf '%s  %s\n' "$sha256" "$jar" | sha256sum --check
       - run: chmod +x ./gradlew
-      - run: ./gradlew build --console=plain
+      - run: ./gradlew build --console=plain --no-build-cache --no-configuration-cache
+      - name: Inspect generated Forge dependency on failure
+        if: failure()
+        shell: bash
+        run: |
+          repo=.gradle/mavenizer/repo/net/minecraftforge/forge/1.12.2-14.23.5.2864
+          if [ -d "$repo" ]; then
+            ls -lh "$repo"/*.jar
+            for jar in "$repo"/*stable-39-1.12.jar; do
+              [ -f "$jar" ] || continue
+              echo "Checking $jar"
+              jar tf "$jar" | grep -E '^(net/minecraft/client/renderer/block/model/BakedQuad|net/minecraft/util/EnumFacing|net/minecraftforge/fml/common/Mod)\.class$' || true
+            done
+          fi
+          log="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/minecraftforge/forgegradle/mavenizer/caches/forge/net/minecraftforge/forge/1.12.2-14.23.5.2864/stable/39-1.12/recompiled.jar.log"
+          if [ -f "$log" ]; then
+            tail -n 40 "$log"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: clean-and-clear-glass-forge-1.12.2
