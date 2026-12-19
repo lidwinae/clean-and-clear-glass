@@ -25,6 +25,12 @@ public final class GlassTransformer implements IClassTransformer {
         if (OPTIFINE_CTM.equals(transformedName) || OPTIFINE_CTM.equals(name)) {
             return protectConnectedQuads(bytes);
         }
+        if ("net.minecraftforge.client.ForgeHooksClient".equals(transformedName)) {
+            return finishBakingLast(bytes);
+        }
+        if ("team.chisel.ctm.client.asm.CTMCoreMethods".equals(transformedName)) {
+            return protectGlassLayers(bytes);
+        }
         if (!DISPATCHER.equals(transformedName)) return bytes;
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
@@ -63,6 +69,59 @@ public final class GlassTransformer implements IClassTransformer {
         type.accept(writer);
         LogManager.getLogger("CleanAndClearGlass").info("Installed legacy glass model hook.");
         return writer.toByteArray();
+    }
+
+    /** Install glass items after Forge's bake event listeners and post-bake validation. */
+    private static byte[] finishBakingLast(byte[] bytes) {
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        for (Object entry : type.methods) {
+            MethodNode method = (MethodNode) entry;
+            if (!method.name.equals("onModelBake") || !method.desc.equals("(Lnet/minecraft/client/renderer/block/model/ModelManager;Lnet/minecraft/util/registry/IRegistry;Lnet/minecraftforge/client/model/ModelLoader;)V")) continue;
+            for (AbstractInsnNode instruction : method.instructions.toArray()) {
+                if (instruction.getOpcode() != Opcodes.RETURN) continue;
+                InsnList hook = new InsnList();
+                hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                hook.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "finishBaking",
+                        "(Lnet/minecraft/client/renderer/block/model/ModelManager;Lnet/minecraft/util/registry/IRegistry;)V", false));
+                method.instructions.insertBefore(instruction, hook);
+            }
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            type.accept(writer);
+            LogManager.getLogger("CleanAndClearGlass").info("Installed final glass model baking hook.");
+            return writer.toByteArray();
+        }
+        LogManager.getLogger("CleanAndClearGlass").warn("Final glass item baking hook target not found.");
+        return bytes;
+    }
+
+    /** Chisel CTM may choose an extra render layer before our model dispatcher runs. */
+    private static byte[] protectGlassLayers(byte[] bytes) {
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        for (Object entry : type.methods) {
+            MethodNode method = (MethodNode) entry;
+            if (!method.name.equals("canRenderInLayer") || !method.desc.equals("(" + STATE
+                    + "Lnet/minecraft/util/BlockRenderLayer;)Ljava/lang/Boolean;")
+                    || (method.access & Opcodes.ACC_STATIC) == 0) continue;
+            LabelNode original = new LabelNode();
+            InsnList guard = new InsnList();
+            guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            guard.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "ownsGlass", "(" + STATE + ")Z", false));
+            guard.add(new JumpInsnNode(Opcodes.IFEQ, original));
+            // Null tells CTM's caller to use the block's original render layer.
+            guard.add(new InsnNode(Opcodes.ACONST_NULL));
+            guard.add(new InsnNode(Opcodes.ARETURN));
+            guard.add(original);
+            guard.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            method.instructions.insert(guard);
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            type.accept(writer);
+            LogManager.getLogger("CleanAndClearGlass").info("Installed Chisel CTM glass layer priority hook.");
+            return writer.toByteArray();
+        }
+        return bytes;
     }
 
     /** OptiFine may match vanilla glass by block ID even when our sprites differ.

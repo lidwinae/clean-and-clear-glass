@@ -8,6 +8,8 @@ The legacy renderer hook supplies world position and neighboring states to the b
 
 OptiFine is optional. The compatibility hook for OptiFine 1.12.2 HD U G5 prevents its CTM from replacing C&CG-generated quads while leaving other blocks and disabled C&CG rendering unaffected. Runtime and shader compatibility require testing.
 
+When enabled, C&CG installs its own glass models after other mods finish baking and uses its own connected geometry during rendering. The optional Chisel CTM layer hook retains the vanilla glass render layer. Non-glass blocks and disabled C&CG preserve other mods' behavior.
+
 ## Development
 
 - Forge 14.23.5.2864, Minecraft 1.12.2, MCP stable 39.

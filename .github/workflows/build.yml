@@ -15,6 +15,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Prepare legacy SpecialSource dependency
+        shell: bash
+        run: |
+          artifact=net/md-5/SpecialSource/1.8.3/SpecialSource-1.8.3-shaded.jar
+          jar="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/minecraftforge/forgegradle/mavenizer/caches/maven/mcp-tools/$artifact"
+          sha256=9105207cc68fbba768b314fa8584f7c63de2cf664f1fd50aaab4a386975a88bd
+          mkdir -p "$(dirname "$jar")"
+          if ! printf '%s  %s\n' "$sha256" "$jar" | sha256sum --check --status; then
+            trap 'rm -f "$jar.tmp"' EXIT
+            for repo in https://repo.maven.apache.org/maven2 https://maven.minecraftforge.net; do
+              if curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 90 \
+                "$repo/$artifact" --output "$jar.tmp" && \
+                printf '%s  %s\n' "$sha256" "$jar.tmp" | sha256sum --check; then
+                mv "$jar.tmp" "$jar"
+                break
+              fi
+            done
+          fi
+          printf '%s  %s\n' "$sha256" "$jar" | sha256sum --check
       - run: chmod +x ./gradlew
       - run: ./gradlew build --console=plain
       - uses: actions/upload-artifact@v7
