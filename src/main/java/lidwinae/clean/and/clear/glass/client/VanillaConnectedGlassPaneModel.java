@@ -44,6 +44,15 @@ final class VanillaConnectedGlassPaneModel {
         return quadCache.computeIfAbsent(connectionKey(level, pos, state), this::buildQuads);
     }
 
+    LegacyQuadEmitter.QuadSet fallbackQuads(IBlockState state) {
+        PaneConnectionKey key = new PaneConnectionKey(
+                state.getValue(BlockPane.NORTH), state.getValue(BlockPane.EAST),
+                state.getValue(BlockPane.SOUTH), state.getValue(BlockPane.WEST),
+                false, false, false, false, false, false, false, false, false, false,
+                false, false, false, false);
+        return quadCache.computeIfAbsent(key, this::buildQuads);
+    }
+
     private LegacyQuadEmitter.QuadSet buildQuads(
             PaneConnectionKey key
     ) {

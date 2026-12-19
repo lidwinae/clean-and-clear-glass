@@ -8,6 +8,8 @@ Minecraft 1.8.9 predates Forge's modern ModelData API. A small coremod hook adds
 
 An isolated glass pane is rendered as a single central post, matching newer Minecraft versions. Vanilla collision and selection remain unchanged.
 
+While enabled, C&CG installs its own glass block, pane, and item models after other mods finish model baking, then generates connected geometry at render time. Other blocks are untouched; disabling the mod restores the resource-pack and mod models on reload.
+
 OptiFine is optional. For OptiFine 1.8.9 HD U M5, the coremod includes a CTM compatibility hook that leaves C&CG-generated glass quads unchanged; other blocks and the vanilla quads used when C&CG is disabled continue through OptiFine's normal CTM logic. Shader and runtime compatibility should still be tested separately.
 
 ## Development

@@ -34,6 +34,10 @@ final class VanillaConnectedGlassModel {
         return quadCache.computeIfAbsent(connectionKey(level, pos, state), this::buildQuads);
     }
 
+    LegacyQuadEmitter.QuadSet fallbackQuads() {
+        return quadCache.computeIfAbsent(new ConnectionKey(false, false, false, false, false, false), this::buildQuads);
+    }
+
     private LegacyQuadEmitter.QuadSet buildQuads(
             ConnectionKey key
     ) {

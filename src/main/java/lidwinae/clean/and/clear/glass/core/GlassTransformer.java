@@ -25,6 +25,9 @@ public final class GlassTransformer implements IClassTransformer {
         if (OPTIFINE_CTM.equals(transformedName) || OPTIFINE_CTM.equals(name)) {
             return protectConnectedQuads(bytes);
         }
+        if ("net.minecraftforge.client.ForgeHooksClient".equals(transformedName)) {
+            return finishBakingLast(bytes);
+        }
         if (!DISPATCHER.equals(transformedName)) return bytes;
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
@@ -60,6 +63,31 @@ public final class GlassTransformer implements IClassTransformer {
         type.accept(writer);
         LogManager.getLogger("CleanAndClearGlass").info("Installed legacy glass model hook.");
         return writer.toByteArray();
+    }
+
+    /** Install glass items after Forge's bake event listeners and post-bake validation. */
+    private static byte[] finishBakingLast(byte[] bytes) {
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        for (Object entry : type.methods) {
+            MethodNode method = (MethodNode) entry;
+            if (!method.name.equals("onModelBake") || !method.desc.equals("(Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/util/IRegistry;Lnet/minecraft/client/resources/model/ModelBakery;)V")) continue;
+            for (AbstractInsnNode instruction : method.instructions.toArray()) {
+                if (instruction.getOpcode() != Opcodes.RETURN) continue;
+                InsnList hook = new InsnList();
+                hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                hook.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "finishBaking",
+                        "(Lnet/minecraft/client/resources/model/ModelManager;Lnet/minecraft/util/IRegistry;)V", false));
+                method.instructions.insertBefore(instruction, hook);
+            }
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            type.accept(writer);
+            LogManager.getLogger("CleanAndClearGlass").info("Installed final glass model baking hook.");
+            return writer.toByteArray();
+        }
+        LogManager.getLogger("CleanAndClearGlass").warn("Final glass item baking hook target not found.");
+        return bytes;
     }
 
     /** OptiFine may match vanilla glass by block ID even when our sprites differ.
